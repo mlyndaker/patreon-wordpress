@@ -177,8 +177,13 @@ class Patreon_Wordpress
         if ('' != $patreon_access_token) {
             $api_client = new Patreon_API($patreon_access_token);
 
-            // Get the user from the API
-            $user_response = $api_client->fetch_user();
+            // Get the user from the cache or API
+            $cache_key = 'patreon_user_'.$user->ID;
+            $user_response = get_transient($cache_key);
+            if (false === $user) {
+                $user_response = $api_client->fetch_user();
+                set_transient($cache_key, $user_response, 3600);
+            }
 
             // Here we check the returned result if its valid
 
